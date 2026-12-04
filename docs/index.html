@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cloud Cost Estimator</title>
+  <meta name="description" content="Estimate and compare monthly cloud costs across AWS, Azure and Google Cloud for compute, storage, databases, network and serverless.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">☁️</span>
+      <div>
+        <h1>Cloud Cost Estimator</h1>
+        <p>Compare AWS, Azure and Google Cloud before you deploy</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn ghost" id="themeBtn" title="Toggle dark / light">🌓</button>
+      <button class="btn ghost" id="shareBtn">🔗 Copy link</button>
+      <button class="btn ghost" id="printBtn">🖨 Print</button>
+      <button class="btn ghost" id="csvBtn">⬇ CSV</button>
+      <button class="btn danger" id="resetBtn">Reset</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- INPUTS -->
+    <section class="panel inputs" aria-label="Configuration">
+      <h2>Configuration</h2>
+
+      <div class="card">
+        <h3>General</h3>
+        <div class="grid2">
+          <label>Region
+            <select id="region" data-path="region"></select>
+          </label>
+          <label>Pricing model
+            <select id="commitment" data-path="commitment"></select>
+          </label>
+          <label>Currency
+            <select id="currency" data-path="currency">
+              <option value="USD">USD ($)</option>
+              <option value="INR">INR (₹)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+          </label>
+          <label>Exchange rate (1 USD =)
+            <input type="number" id="rate" min="0" step="0.01" data-path="rate">
+          </label>
+        </div>
+        <p class="hint">Commitment / spot discounts apply to compute and database only.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h3>🖥 Compute (virtual machines)</h3>
+          <button class="btn small" id="addVm">+ Add</button>
+        </div>
+        <div id="vmList"></div>
+      </div>
+
+      <div class="card">
+        <h3>💾 Storage (GB per month)</h3>
+        <div class="grid3">
+          <label>Object (S3 / Blob / GCS)
+            <input type="number" min="0" step="1" data-path="storage.object">
+          </label>
+          <label>Block SSD (disks)
+            <input type="number" min="0" step="1" data-path="storage.block">
+          </label>
+          <label>Archive / cold
+            <input type="number" min="0" step="1" data-path="storage.archive">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🗄 Managed database</h3>
+        <div class="grid2">
+          <label>Instance size
+            <select data-path="db.tier">
+              <option value="small">Small (2 vCPU, burstable)</option>
+              <option value="medium">Medium (2 vCPU / 8 GB)</option>
+              <option value="large">Large (4 vCPU / 16 GB)</option>
+            </select>
+          </label>
+          <label>Number of instances
+            <input type="number" min="0" step="1" data-path="db.count">
+          </label>
+          <label>Storage (GB)
+            <input type="number" min="0" step="1" data-path="db.storageGb">
+          </label>
+          <label class="check">
+            <input type="checkbox" data-path="db.multiAz"> High availability (multi-zone, ~2×)
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>🌐 Network</h3>
+        <label>Outbound data transfer to internet (GB / month)
+          <input type="number" min="0" step="1" data-path="network.egress">
+        </label>
+      </div>
+
+      <div class="card">
+        <h3>⚡ Serverless functions</h3>
+        <div class="grid3">
+          <label>Requests (millions / month)
+            <input type="number" min="0" step="0.1" data-path="serverless.requestsM">
+          </label>
+          <label>Avg duration (ms)
+            <input type="number" min="0" step="10" data-path="serverless.durationMs">
+          </label>
+          <label>Memory (MB)
+            <input type="number" min="128" step="128" data-path="serverless.memoryMb">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📌 Monthly budget (optional)</h3>
+        <label>Budget in selected currency (0 = off)
+          <input type="number" min="0" step="1" data-path="budget">
+        </label>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="panel results" aria-label="Results" aria-live="polite">
+      <h2>Estimate</h2>
+
+      <div class="hero card">
+        <div>
+          <span class="label">Selected provider</span>
+          <strong id="heroProvider">AWS</strong>
+        </div>
+        <div>
+          <span class="label">Per month</span>
+          <strong class="big" id="heroMonthly">—</strong>
+        </div>
+        <div>
+          <span class="label">Per year</span>
+          <strong id="heroYearly">—</strong>
+        </div>
+        <div>
+          <span class="label">3 years</span>
+          <strong id="hero3y">—</strong>
+        </div>
+      </div>
+      <div id="budgetBar" class="budget hidden"></div>
+
+      <h3>Provider comparison <small>(click to select)</small></h3>
+      <div class="providers" id="providerCards"></div>
+
+      <div class="card">
+        <h3>Cost by category</h3>
+        <canvas id="chart" height="280"></canvas>
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="card">
+        <h3>Breakdown — <span id="detailName"></span></h3>
+        <div class="table-wrap">
+          <table id="breakdown">
+            <thead><tr><th>Category</th><th>Item</th><th>Quantity</th><th class="num">Monthly</th></tr></thead>
+            <tbody></tbody>
+            <tfoot></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💡 Savings tips</h3>
+        <ul id="tips" class="tips"></ul>
+      </div>
+
+      <p class="disclaimer">
+        Estimates use rounded sample list prices (updated <span id="priceDate"></span>) and are for planning only.
+        Taxes, support plans, discounts and request-level charges are not included.
+        Verify with the official AWS, Azure and Google Cloud pricing calculators.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">Cloud Computing Project · Cloud Cost Estimator</footer>
+
+  <script src="pricing.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
