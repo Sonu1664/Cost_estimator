@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WealthGrow - Mutual Funds</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#f5f7fb;
+    color:#172033;
+}
+
+header{
+    background:#ffffff;
+    height:70px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 7%;
+    box-shadow:0 2px 10px rgba(0,0,0,.06);
+    position:sticky;
+    top:0;
+    z-index:10;
+}
+
+.logo{
+    font-size:24px;
+    font-weight:bold;
+    color:#1769e0;
+}
+
+nav a{
+    text-decoration:none;
+    color:#333;
+    margin:0 15px;
+    font-size:15px;
+}
+
+nav a:hover{
+    color:#1769e0;
+}
+
+.login{
+    background:#1769e0;
+    color:white;
+    border:none;
+    padding:11px 22px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.hero{
+    padding:70px 7%;
+    background:linear-gradient(135deg,#eaf3ff,#ffffff);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:40px;
+}
+
+.hero-text{
+    max-width:600px;
+}
+
+.hero h1{
+    font-size:48px;
+    line-height:1.15;
+    margin-bottom:20px;
+}
+
+.hero h1 span{
+    color:#1769e0;
+}
+
+.hero p{
+    color:#687386;
+    font-size:18px;
+    line-height:1.6;
+    margin-bottom:25px;
+}
+
+.start{
+    background:#1769e0;
+    color:white;
+    border:none;
+    padding:14px 25px;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:16px;
+}
+
+.hero-card{
+    background:white;
+    width:330px;
+    padding:28px;
+    border-radius:18px;
+    box-shadow:0 10px 35px rgba(0,0,0,.1);
+}
+
+.hero-card h3{
+    margin-bottom:20px;
+}
+
+.chart{
+    height:130px;
+    display:flex;
+    align-items:end;
+    gap:10px;
+    border-bottom:1px solid #ddd;
+    padding:10px;
+}
+
+.bar{
+    width:25px;
+    background:#1769e0;
+    border-radius:5px 5px 0 0;
+}
+
+.stats{
+    display:flex;
+    justify-content:space-between;
+    margin-top:20px;
+}
+
+.green{
+    color:#159447;
+    font-weight:bold;
+}
+
+section{
+    padding:55px 7%;
+}
+
+.section-title{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.section-title h2{
+    font-size:28px;
+}
+
+.search{
+    padding:11px 15px;
+    border:1px solid #ddd;
+    border-radius:8px;
+    width:230px;
+}
+
+.funds{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:22px;
+}
+
+.fund{
+    background:white;
+    padding:25px;
+    border-radius:14px;
+    box-shadow:0 5px 20px rgba(0,0,0,.06);
+}
+
+.fund-top{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:18px;
+}
+
+.fund-icon{
+    width:45px;
+    height:45px;
+    background:#eaf3ff;
+    color:#1769e0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    border-radius:10px;
+    font-weight:bold;
+}
+
+.badge{
+    background:#e7f8ed;
+    color:#159447;
+    padding:6px 10px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+.fund h3{
+    margin-bottom:10px;
+}
+
+.fund p{
+    color:#788292;
+    font-size:14px;
+    margin-bottom:20px;
+}
+
+.fund-info{
+    display:flex;
+    justify-content:space-between;
+    margin-bottom:20px;
+}
+
+.fund-info small{
+    color:#788292;
+}
+
+.fund-info strong{
+    display:block;
+    margin-top:5px;
+}
+
+.invest{
+    width:100%;
+    border:none;
+    background:#1769e0;
+    color:white;
+    padding:11px;
+    border-radius:7px;
+    cursor:pointer;
+}
+
+.calculator{
+    background:#ffffff;
+    border-radius:16px;
+    padding:30px;
+    max-width:800px;
+    margin:auto;
+    box-shadow:0 5px 20px rgba(0,0,0,.06);
+}
+
+.calc-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.input-box label{
+    display:block;
+    margin-bottom:8px;
+    font-weight:bold;
+}
+
+.input-box input{
+    width:100%;
+    padding:12px;
+    border:1px solid #ddd;
+    border-radius:7px;
+}
+
+.result{
+    margin-top:25px;
+    padding:20px;
+    background:#f1f6ff;
+    border-radius:10px;
+    display:flex;
+    justify-content:space-between;
+    text-align:center;
+}
+
+.result div{
+    flex:1;
+}
+
+.result small{
+    color:#697586;
+}
+
+.result strong{
+    display:block;
+    margin-top:8px;
+    font-size:20px;
+    color:#1769e0;
+}
+
+footer{
+    background:#172033;
+    color:white;
+    padding:40px 7%;
+    margin-top:30px;
+}
+
+.footer-content{
+    display:flex;
+    justify-content:space-between;
+}
+
+footer p{
+    color:#aab3c2;
+    margin-top:10px;
+}
+
+.modal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.5);
+    justify-content:center;
+    align-items:center;
+    z-index:100;
+}
+
+.modal-box{
+    background:white;
+    width:400px;
+    padding:30px;
+    border-radius:15px;
+}
+
+.modal-box h2{
+    margin-bottom:20px;
+}
+
+.modal-box input,
+.modal-box select{
+    width:100%;
+    padding:12px;
+    margin:8px 0 15px;
+    border:1px solid #ddd;
+    border-radius:7px;
+}
+
+.close{
+    float:right;
+    cursor:pointer;
+    font-size:22px;
+}
+
+@media(max-width:800px){
+    .hero{
+        flex-direction:column;
+    }
+
+    .hero h1{
+        font-size:36px;
+    }
+
+    .funds{
+        grid-template-columns:1fr;
+    }
+
+    .calc-grid{
+        grid-template-columns:1fr;
+    }
+
+    nav{
+        display:none;
+    }
+
+    .footer-content{
+        flex-direction:column;
+        gap:20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">WealthGrow</div>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#funds">Mutual Funds</a>
+        <a href="#calculator">Calculator</a>
+        <a href="#about">About</a>
+    </nav>
+
+    <button class="login" onclick="openLogin()">Login</button>
+</header>
+
+
+<section class="hero" id="home">
+
+    <div class="hero-text">
+        <h1>Grow Your Money With <span>Mutual Funds</span></h1>
+
+        <p>
+            Explore mutual fund categories, compare returns,
+            calculate SIP investments and build your investment
+            portfolio from one simple dashboard.
+        </p>
+
+        <button class="start" onclick="document.getElementById('funds').scrollIntoView()">
+            Explore Funds
+        </button>
+    </div>
+
+    <div class="hero-card">
+        <h3>Portfolio Growth</h3>
+
+        <div class="chart">
+            <div class="bar" style="height:35%"></div>
+            <div class="bar" style="height:48%"></div>
+            <div class="bar" style="height:42%"></div>
+            <div class="bar" style="height:65%"></div>
+            <div class="bar" style="height:72%"></div>
+            <div class="bar" style="height:88%"></div>
+            <div class="bar" style="height:100%"></div>
+        </div>
+
+        <div class="stats">
+            <div>
+                <small>Invested</small>
+                <strong>₹2.5L</strong>
+            </div>
+
+            <div>
+                <small>Growth</small>
+                <strong class="green">+18.4%</strong>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<section id="funds">
+
+    <div class="section-title">
+        <h2>Popular Mutual Funds</h2>
+
+        <input
+            class="search"
+            id="search"
+            placeholder="Search funds..."
+            onkeyup="searchFunds()"
+        >
+    </div>
+
+    <div class="funds" id="fundList">
+
+        <div class="fund">
+            <div class="fund-top">
+                <div class="fund-icon">EQ</div>
+                <span class="badge">Equity</span>
+            </div>
+
+            <h3>Growth Equity Fund</h3>
+
+            <p>Large & Mid Cap Equity</p>
+
+            <div class="fund-info">
+                <div>
+                    <small>3Y Return</small>
+                    <strong class="green">14.8%</strong>
+                </div>
+
+                <div>
+                    <small>Risk</small>
+                    <strong>High</strong>
+                </div>
+            </div>
+
+            <button class="invest" onclick="openInvest('Growth Equity Fund')">
+                Invest
+            </button>
+        </div>
+
+
+        <div class="fund">
+            <div class="fund-top">
+                <div class="fund-icon">BL</div>
+                <span class="badge">Balanced</span>
+            </div>
+
+            <h3>Balanced Advantage Fund</h3>
+
+            <p>Equity & Debt Allocation</p>
+
+            <div class="fund-info">
+                <div>
+                    <small>3Y Return</small>
+                    <strong class="green">11.6%</strong>
+                </div>
+
+                <div>
+                    <small>Risk</small>
+                    <strong>Moderate</strong>
+                </div>
+            </div>
+
+            <button class="invest" onclick="openInvest('Balanced Advantage Fund')">
+                Invest
+            </button>
+        </div>
+
+
+        <div class="fund">
+            <div class="fund-top">
+                <div class="fund-icon">DE</div>
+                <span class="badge">Debt</span>
+            </div>
+
+            <h3>Corporate Debt Fund</h3>
+
+            <p>High Quality Corporate Bonds</p>
+
+            <div class="fund-info">
+                <div>
+                    <small>3Y Return</small>
+                    <strong class="green">8.2%</strong>
+                </div>
+
+                <div>
+                    <small>Risk</small>
+                    <strong>Low</strong>
+                </div>
+            </div>
+
+            <button class="invest" onclick="openInvest('Corporate Debt Fund')">
+                Invest
+            </button>
+        </div>
+
+
+        <div class="fund">
+            <div class="fund-top">
+                <div class="fund-icon">IN</div>
+                <span class="badge">Index</span>
+            </div>
+
+            <h3>Index 50 Fund</h3>
+
+            <p>Tracks a major market index</p>
+
+            <div class="fund-info">
+                <div>
+                    <small>3Y Return</small>
+                    <strong class="green">12.9%</strong>
+                </div>
+
+                <div>
+                    <small>Risk</small>
+                    <strong>High</strong>
+                </div>
+            </div>
+
+            <button class="invest" onclick="openInvest('Index 50 Fund')">
+                Invest
+            </button>
+        </div>
+
+    </div>
+</section>
+
+
+<section id="calculator">
+
+    <div class="section-title">
+        <h2>SIP Calculator</h2>
+    </div>
+
+    <div class="calculator">
+
+        <div class="calc-grid">
+
+            <div class="input-box">
+                <label>Monthly Investment ₹</label>
+                <input
+                    type="number"
+                    id="monthly"
+                    value="5000"
+                    oninput="calculateSIP()"
+                >
+            </div>
+
+            <div class="input-box">
+                <label>Expected Return %</label>
+                <input
+                    type="number"
+                    id="rate"
+                    value="12"
+                    oninput="calculateSIP()"
+                >
+            </div>
+
+            <div class="input-box">
+                <label>Investment Period (Years)</label>
+                <input
+                    type="number"
+                    id="years"
+                    value="10"
+                    oninput="calculateSIP()"
+                >
+            </div>
+
+        </div>
+
+        <div class="result">
+
+            <div>
+                <small>Invested Amount</small>
+                <strong id="invested">₹6,00,000</strong>
+            </div>
+
+            <div>
+                <small>Estimated Returns</small>
+                <strong id="returns">₹5,61,695</strong>
+            </div>
+
+            <div>
+                <small>Total Value</small>
+                <strong id="total">₹11,61,695</strong>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section id="about">
+
+    <div class="section-title">
+        <h2>Why WealthGrow?</h2>
+    </div>
+
+    <div class="funds">
+
+        <div class="fund">
+            <h3>📊 Easy Comparison</h3>
+            <p>Compare different fund categories and their historical performance.</p>
+        </div>
+
+        <div class="fund">
+            <h3>💰 SIP Planning</h3>
+            <p>Estimate how your monthly investment could grow over time.</p>
+        </div>
+
+        <div class="fund">
+            <h3>🔐 Secure Dashboard</h3>
+            <p>Designed as a simple interface for managing your investment information.</p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<footer>
+
+    <div class="footer-content">
+
+        <div>
+            <h2>WealthGrow</h2>
+            <p>Simple mutual fund investment dashboard.</p>
+        </div>
+
+        <div>
+            <p>Mutual Funds</p>
+            <p>SIP Calculator</p>
+            <p>About Us</p>
+        </div>
+
+    </div>
+
+    <p style="margin-top:30px;">
+        © 2026 WealthGrow. Demo website for educational purposes.
+    </p>
+
+</footer>
+
+
+<div class="modal" id="investModal">
+
+    <div class="modal-box">
+
+        <span class="close" onclick="closeInvest()">×</span>
+
+        <h2>Invest in Fund</h2>
+
+        <p id="selectedFund"></p>
+
+        <input
+            type="number"
+            id="investmentAmount"
+            placeholder="Enter amount ₹"
+        >
+
+        <select>
+            <option>SIP</option>
+            <option>Lumpsum</option>
+        </select>
+
+        <button class="invest" onclick="confirmInvestment()">
+            Continue
+        </button>
+
+    </div>
+
+</div>
+
+
+<div class="modal" id="loginModal">
+
+    <div class="modal-box">
+
+        <span class="close" onclick="closeLogin()">×</span>
+
+        <h2>Login</h2>
+
+        <input type="email" placeholder="Email">
+
+        <input type="password" placeholder="Password">
+
+        <button class="invest" onclick="loginUser()">
+            Login
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+function calculateSIP(){
+
+    let monthly = Number(document.getElementById("monthly").value);
+    let rate = Number(document.getElementById("rate").value);
+    let years = Number(document.getElementById("years").value);
+
+    let months = years * 12;
+    let monthlyRate = rate / 12 / 100;
+
+    let total = 0;
+
+    if(monthlyRate === 0){
+        total = monthly * months;
+    }else{
+        total =
+        monthly *
+        (((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) *
+        (1 + monthlyRate));
+    }
+
+    let invested = monthly * months;
+    let returns = total - invested;
+
+    document.getElementById("invested").innerText =
+        "₹" + Math.round(invested).toLocaleString("en-IN");
+
+    document.getElementById("returns").innerText =
+        "₹" + Math.round(returns).toLocaleString("en-IN");
+
+    document.getElementById("total").innerText =
+        "₹" + Math.round(total).toLocaleString("en-IN");
+}
+
+
+function searchFunds(){
+
+    let input =
+        document.getElementById("search").value.toLowerCase();
+
+    let funds =
+        document.querySelectorAll(".fund");
+
+    funds.forEach(function(fund){
+
+        let text = fund.innerText.toLowerCase();
+
+        if(text.includes(input)){
+            fund.style.display = "block";
+        }else{
+            fund.style.display = "none";
+        }
+
+    });
+}
+
+
+function openInvest(fund){
+
+    document.getElementById("selectedFund").innerText =
+        "Selected Fund: " + fund;
+
+    document.getElementById("investModal").style.display =
+        "flex";
+}
+
+
+function closeInvest(){
+
+    document.getElementById("investModal").style.display =
+        "none";
+}
+
+
+function confirmInvestment(){
+
+    let amount =
+        document.getElementById("investmentAmount").value;
+
+    if(amount === "" || Number(amount) <= 0){
+
+        alert("Please enter a valid investment amount.");
+
+        return;
+    }
+
+    alert(
+        "Demo investment request created for ₹" +
+        Number(amount).toLocaleString("en-IN")
+    );
+
+    closeInvest();
+}
+
+
+function openLogin(){
+
+    document.getElementById("loginModal").style.display =
+        "flex";
+}
+
+
+function closeLogin(){
+
+    document.getElementById("loginModal").style.display =
+        "none";
+}
+
+
+function loginUser(){
+
+    alert("Demo login successful!");
+
+    closeLogin();
+}
+
+
+calculateSIP();
+
+</script>
+
+</body>
+</html>
